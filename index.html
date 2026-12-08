@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YDsolutions</title>
+<style>
+  :root { --text:#1e1b4b; --muted:#6b7280; --border:#e5e7eb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    min-height:100vh; color:var(--text); padding:24px 16px 40px; position:relative; overflow-x:hidden;
+    background:linear-gradient(135deg,#ff6b6b,#f7b733,#4ecdc4,#6c5ce7,#fd79a8);
+    background-size:400% 400%; animation:gradientMove 14s ease infinite;
+  }
+  @keyframes gradientMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+  /* floating bubbles */
+  .bubbles { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .bubbles span {
+    position:absolute; bottom:-120px; display:block; border-radius:50%;
+    background:rgba(255,255,255,.28); animation:rise linear infinite;
+  }
+  @keyframes rise {
+    0%{ transform:translateY(0) rotate(0deg); opacity:0; }
+    10%{ opacity:1; }
+    100%{ transform:translateY(-120vh) rotate(360deg); opacity:0; }
+  }
+  .bubbles span:nth-child(1){left:8%;width:50px;height:50px;animation-duration:12s}
+  .bubbles span:nth-child(2){left:22%;width:90px;height:90px;animation-duration:18s;animation-delay:2s}
+  .bubbles span:nth-child(3){left:38%;width:30px;height:30px;animation-duration:10s;animation-delay:4s}
+  .bubbles span:nth-child(4){left:55%;width:70px;height:70px;animation-duration:16s;animation-delay:1s}
+  .bubbles span:nth-child(5){left:70%;width:40px;height:40px;animation-duration:13s;animation-delay:6s}
+  .bubbles span:nth-child(6){left:85%;width:100px;height:100px;animation-duration:20s;animation-delay:3s}
+  .bubbles span:nth-child(7){left:48%;width:24px;height:24px;animation-duration:9s;animation-delay:7s}
+  .bubbles span:nth-child(8){left:92%;width:56px;height:56px;animation-duration:15s;animation-delay:5s}
+
+  .wrap { position:relative; z-index:1; max-width:480px; margin:0 auto; }
+  header { text-align:center; color:#fff; margin-bottom:22px; text-shadow:0 2px 12px rgba(0,0,0,.25); }
+  header h1 { font-size:2.2rem; letter-spacing:1px; animation:pop .8s ease both; }
+  header p { margin-top:10px; font-size:1.08rem; line-height:1.5; font-weight:600; animation:pop .8s .2s ease both; }
+  @keyframes pop { from{opacity:0;transform:translateY(-14px) scale(.96)} to{opacity:1;transform:none} }
+
+  .card {
+    background:rgba(255,255,255,.96); border-radius:22px; padding:24px 18px;
+    box-shadow:0 14px 40px rgba(0,0,0,.28); border-top:6px solid transparent;
+    border-image:linear-gradient(90deg,#ff6b6b,#f7b733,#4ecdc4,#6c5ce7,#fd79a8) 1;
+    animation:pop .8s .35s ease both;
+  }
+  label { display:block; font-weight:700; font-size:.92rem; margin:14px 0 6px; }
+  label small { font-weight:400; color:var(--muted); }
+  .req { color:#e11d48; }
+  input,select,textarea {
+    width:100%; padding:12px; font-size:1rem; font-family:inherit; color:var(--text);
+    border:2px solid var(--border); border-radius:12px; background:#fff; transition:.2s;
+  }
+  input:focus,select:focus,textarea:focus { outline:none; border-color:#6c5ce7; box-shadow:0 0 0 4px rgba(108,92,231,.2); }
+  textarea { min-height:120px; resize:vertical; }
+
+  button {
+    width:100%; margin-top:22px; padding:15px; font-size:1.08rem; font-weight:800; color:#fff;
+    border:none; border-radius:14px; cursor:pointer; letter-spacing:.5px;
+    background:linear-gradient(90deg,#ff6b6b,#fd79a8,#6c5ce7); background-size:200% 100%;
+    box-shadow:0 8px 20px rgba(108,92,231,.4); transition:.3s;
+  }
+  button:hover { background-position:100% 0; transform:translateY(-2px); }
+  button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+  .note { text-align:center; margin-top:14px; font-size:.92rem; color:#4c1d95; font-weight:600; }
+  #error { margin-top:12px; text-align:center; font-weight:600; font-size:.92rem; color:#e11d48; }
+
+  /* success screen */
+  #success { display:none; text-align:center; padding:18px 6px; }
+  #success.show { display:block; animation:pop .7s ease both; }
+  .tick {
+    width:84px; height:84px; margin:0 auto 18px; border-radius:50%;
+    background:linear-gradient(135deg,#4ecdc4,#6c5ce7); display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 26px rgba(78,205,196,.5); animation:bounce 1.2s ease infinite;
+  }
+  .tick svg { width:44px; height:44px; stroke:#fff; stroke-width:5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  @keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  #success h2 { font-size:1.5rem; margin-bottom:10px;
+    background:linear-gradient(90deg,#ff6b6b,#6c5ce7); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #success p { line-height:1.6; font-size:1.02rem; }
+  .quote { margin-top:16px; font-weight:700; color:#6c5ce7; }
+  footer { position:relative; z-index:1; text-align:center; margin-top:18px; color:#fff; font-size:.82rem; font-weight:600; }
+
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important} }
+</style>
+</head>
+<body>
+<div class="bubbles"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<div class="wrap">
+  <header>
+    <h1>YDsolutions</h1>
+    <p>YDsolutions - We will turn your problems into meaningful solutions.</p>
+  </header>
+
+  <div class="card">
+    <form id="problemForm" novalidate>
+      <label for="name">Full Name <span class="req">*</span></label>
+      <input type="text" id="name" name="name" placeholder="Your full name" required>
+
+      <label for="email">Gmail ID <span class="req">*</span></label>
+      <input type="email" id="email" name="email" placeholder="yourname@gmail.com" required>
+
+      <label for="phone">Phone Number <small>(optional)</small></label>
+      <input type="tel" id="phone" name="phone" placeholder="Your phone number">
+
+      <label for="contact_method">Preferred way to contact you <span class="req">*</span></label>
+      <select id="contact_method" name="contact_method" required>
+        <option value="">Select one</option>
+        <option>Email</option><option>WhatsApp</option><option>Call</option>
+      </select>
+
+      <label for="problem">Your Problem <span class="req">*</span></label>
+      <input type="text" id="problem" name="problem" placeholder="Tell us in one line" required>
+
+      <label for="description">Describe your problem <span class="req">*</span></label>
+      <textarea id="description" name="description" placeholder="Explain in detail so we can help you better" required></textarea>
+
+      <label for="urgency">How urgent is it? <span class="req">*</span></label>
+      <select id="urgency" name="urgency" required>
+        <option value="">Select one</option>
+        <option>Low</option><option>Medium</option><option>High</option>
+      </select>
+
+      <button type="submit" id="submitBtn">Submit</button>
+      <p class="note">We'll contact you personally. No spam, ever.</p>
+      <p id="error" role="alert"></p>
+    </form>
+
+    <div id="success">
+      <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+      <h2>Thank you! Your problem is in safe hands.</h2>
+      <p>We'll connect with you shortly and personally.</p>
+      <p class="quote">YDsolutions - turning your problems into meaningful solutions. ✨</p>
+    </div>
+  </div>
+
+  <footer>© YDsolutions</footer>
+</div>
+
+<script>
+  // Paste these two from Supabase: Project Settings > API
+  const SUPABASE_URL = "https://ioibgafbozmeoknvkmjb.supabase.co";      // like https://abcdxyz.supabase.co
+  const SUPABASE_ANON_KEY = "sb_publishable_w7hxu5VRm4MDsXkSYQfyyg_xVXviV-g";
+
+  const form = document.getElementById("problemForm");
+  const errorEl = document.getElementById("error");
+  const btn = document.getElementById("submitBtn");
+  const success = document.getElementById("success");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorEl.textContent = "";
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim());
+
+    if (!form.name.value.trim() || !emailOk || !form.contact_method.value ||
+        !form.problem.value.trim() || !form.description.value.trim() || !form.urgency.value) {
+      errorEl.textContent = "Please fill all required fields with a valid email.";
+      return;
+    }
+    if (SUPABASE_URL.startsWith("PASTE_") || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
+      errorEl.textContent = "Form is not connected yet. Add your Supabase details in the code.";
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = "Sending...";
+    try {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/submissions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          name: form.name.value.trim(),
+          email: form.email.value.trim(),
+          phone: form.phone.value.trim() || null,
+          contact_method: form.contact_method.value,
+          problem: form.problem.value.trim(),
+          description: form.description.value.trim(),
+          urgency: form.urgency.value
+        })
+      });
+      if (!res.ok) throw new Error("fail");
+      form.style.display = "none";
+      success.classList.add("show");
+    } catch (err) {
+      errorEl.textContent = "Something went wrong. Please try again.";
+      btn.disabled = false; btn.textContent = "Submit";
+    }
+  });
+</script>
+</body>
+</html>
